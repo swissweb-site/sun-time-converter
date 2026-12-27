@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sun Time Converter: Clock Time to True Solar Time</title>
+<meta name="description" content="Convert clock time to true solar time for any date from 1900 to 2100. Corrects for longitude, summer time and the equation of time. Free, open source.">
+<link rel="canonical" href="https://swissweb-site.github.io/sun-time-converter/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sun time converter">
+<meta property="og:description" content="See the true solar time for any clock time, date and city.">
+<meta property="og:url" content="https://swissweb-site.github.io/sun-time-converter/">
+<meta property="og:image" content="https://swissweb-site.github.io/sun-time-converter/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%239fd0ea' d='M0 0h32v32H0z'/%3E%3Ccircle cx='13' cy='16' r='8' fill='%23ffc629'/%3E%3Cpath fill='%23c22a1c' d='M23 3h3v22h-3z'/%3E%3Cpath fill='%23285443' d='M0 24h32v8H0z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Sun time converter</h1>
+    <p>A clock shows the time a whole country agreed on. The sun shows the time where you stand. Enter a clock time to see the difference.</p>
+  </header>
+
+  <form id="form" autocomplete="off">
+    <div class="field">
+      <label for="date">Date</label>
+      <input id="date" type="date" min="1900-01-01" max="2100-12-31" value="1992-08-12" required>
+    </div>
+    <div class="field">
+      <label for="time">Clock time</label>
+      <input id="time" type="time" value="09:20" required>
+    </div>
+    <div class="field grow" id="cityField">
+      <label for="city">City</label>
+      <input id="city" type="text" role="combobox" aria-expanded="false" aria-controls="cityList" aria-autocomplete="list" aria-describedby="cityHelp" spellcheck="false">
+      <ul id="cityList" role="listbox" aria-label="Cities" hidden></ul>
+    </div>
+    <div class="field grow" id="placeField" hidden>
+      <label for="coords">Latitude, longitude</label>
+      <input id="coords" type="text" inputmode="text" placeholder="46.20, 6.15" spellcheck="false">
+    </div>
+    <div class="field grow" id="zoneField" hidden>
+      <label for="zone">Time zone</label>
+      <select id="zone"></select>
+    </div>
+    <p class="help" id="cityHelp"><button type="button" id="modeButton">Use map coordinates</button> if your town is not in the list.</p>
+    <fieldset id="twice" hidden>
+      <legend>The clocks went back that night, so this time happened twice. Which one?</legend>
+      <label><input type="radio" name="which" value="first" checked> The first, before the change</label>
+      <label><input type="radio" name="which" value="second"> The second, after the change</label>
+    </fieldset>
+    <p class="error" id="error" role="alert"></p>
+  </form>
+
+  <section id="result" aria-label="Result">
+    <p id="sentence" role="status"></p>
+    <div id="scene"></div>
+    <p class="key" id="hours"></p>
+  </section>
+
+  <section class="columns">
+    <div>
+      <h2>How the difference adds up</h2>
+      <table id="sum"><tbody></tbody></table>
+      <p id="notes"></p>
+    </div>
+    <div>
+      <h2>Why the clock and the sun disagree</h2>
+      <p><strong>Your place.</strong> The sun needs 4 minutes to cross one degree of longitude. A time zone has one time for everybody, so it is only right along one line.</p>
+      <p><strong>Summer time.</strong> In many countries, clocks go forward by an hour in summer. The sun does not.</p>
+      <p><strong>The sun itself.</strong> The Earth’s path is not a perfect circle, and its axis is tilted. So the sun runs up to 16 minutes early or 14 minutes late, depending on the date. This is called the equation of time.</p>
+    </div>
+  </section>
+
+  <section class="text">
+    <h2>What people use sun time for</h2>
+    <p>Sundials, astronomy, prayer times and photography all follow the sun and not the clock. So does BaZi, the Chinese reading of a birth date. A BaZi day has twelve double hours, each with an animal. A correction of a few minutes can move a birth into the next one.</p>
+    <p>If that is why you are here, the <a href="https://bazi-oracle.com/bazi-calculator">free BaZi calculator</a> on BaZi Oracle makes this correction for you and shows the whole chart.</p>
+
+    <h2>How exact it is</h2>
+    <p>We compared 72 random moments between 1900 and 2100 with the sun times from NASA’s Jet Propulsion Laboratory. The largest difference was 2.2 seconds. You can <a href="test/index.html">run the tests yourself</a>.</p>
+    <p>The city stands for its centre. A place 25 km further east or west has a sun time about a minute or two different. Time zone history comes from your browser. It is good from 1970. Before that, some places have gaps, so check old dates with a second source.</p>
+    <p>Everything is worked out on your device. Nothing you type is sent or saved.</p>
+
+    <h2>Use it in your own project</h2>
+    <p>The calculation is one small JavaScript file, <a href="sun-time.js">sun-time.js</a>, with no dependencies. It is free to use under the MIT licence.</p>
+<pre tabindex="0"><code>const r = SunTime.convert({
+  year: 1992, month: 8, day: 12, hour: 9, minute: 20,
+  timeZone: 'Asia/Singapore', longitude: 103.85
+});
+new Date(r.sunMs).toISOString().slice(11, 16); // "08:10"</code></pre>
+  </section>
+</main>
+<footer>
+  <p>Made by <a href="https://swissweb.site/">Swissweb</a>. City data from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p>
+</footer>
+<script src="cities.js"></script>
+<script src="sun-time.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
